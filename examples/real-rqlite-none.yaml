@@ -1,0 +1,23 @@
+# Real-world target: rqlite 10.7.4 (Raft + SQLite) through targets/rqlite/shim, reads at level=none.
+# docker build -t kuru/rqlite -f targets/rqlite/Dockerfile .
+# kuru explore examples/real-rqlite-none.yaml --runs 50 --parallel 3
+name: real-rqlite-none
+nodes: 3
+image: kuru/rqlite
+mode: tcp
+env:
+  RQLITE_READ_LEVEL: "none"
+workload:
+  type: kv
+  clients: 4
+  keys: 2
+  ops_per_sec: 40
+  timeout_ms: 2000
+checkers: [linearizable-kv, durability]
+duration_steps: 4000
+quiet_steps: 1500
+faults:
+  partition_every: [300, 600]
+  partition_len: [300, 600]
+  crash_every: [800, 1200]
+  crash_len: [200, 400]
